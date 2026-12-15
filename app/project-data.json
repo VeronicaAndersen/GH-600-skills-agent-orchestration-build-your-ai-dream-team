@@ -1,0 +1,52 @@
+{
+  "projects": [
+    {
+      "name": "Atlas Billing Revamp",
+      "owner": "Priya Nair",
+      "status": "On track",
+      "recentActivity": "Invoice export feature merged and deployed to staging.",
+      "priority": "High",
+      "summary": "Modernizes the billing engine to support usage-based pricing and faster invoice generation."
+    },
+    {
+      "name": "Beacon Mobile App",
+      "owner": "Carlos Mendes",
+      "status": "At risk",
+      "recentActivity": "App store review feedback requires changes to the onboarding flow.",
+      "priority": "High",
+      "summary": "Launches the customer-facing mobile app with push notifications and offline support."
+    },
+    {
+      "name": "Compass Analytics",
+      "owner": "Aisha Khan",
+      "status": "Blocked",
+      "recentActivity": "Waiting on data warehouse access approval from the security team.",
+      "priority": "Medium",
+      "summary": "Builds self-serve dashboards so teams can track product usage and retention."
+    },
+    {
+      "name": "Delta Docs Portal",
+      "owner": "Liam O'Connor",
+      "status": "Completed",
+      "recentActivity": "Final content migration finished and legacy site retired.",
+      "priority": "Low",
+      "summary": "Consolidates product documentation into a single searchable developer portal."
+    },
+    {
+      "name": "Ember Identity Service",
+      "owner": "Sofia Rossi",
+      "status": "On track",
+      "recentActivity": "Single sign-on pilot completed with two partner teams.",
+      "priority": "Medium",
+      "summary": "Introduces a shared authentication service with single sign-on and role-based access."
+    },
+    {
+      "name": "Flux Release Pipeline",
+      "owner": "Mona Lisa",
+      "status": "At risk",
+      "recentActivity": "Flaky integration tests are delaying the weekly release train.",
+      "priority": "High",
+      "summary": "Automates build, test, and deployment steps to cut release time from days to hours."
+    }
+  ]
+}

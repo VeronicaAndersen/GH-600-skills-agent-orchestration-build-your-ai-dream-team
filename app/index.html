@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Project Pulse</h1>
+    <p class="subtitle"></p>
+  </header>
+  <main class="dashboard">
+    <section class="summary" aria-label="Summary"></section>
+    <ul class="project-grid" role="list"></ul>
+    <p class="error-message" role="alert" hidden></p>
+  </main>
+
+  <script>
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) {
+        element.className = className;
+      }
+      if (text !== undefined) {
+        element.textContent = text;
+      }
+      return element;
+    }
+
+    function toKebabCase(value) {
+      return String(value).trim().toLowerCase().replace(/\s+/g, '-');
+    }
+
+    function validateProject(project, index) {
+      const fields = ['name', 'owner', 'status', 'recentActivity', 'priority', 'summary'];
+      fields.forEach(function (field) {
+        if (typeof project[field] !== 'string' || project[field].trim() === '') {
+          throw new Error('Project ' + (index + 1) + ' is missing required field "' + field + '".');
+        }
+      });
+    }
+
+    function renderSummary(container, projects) {
+      const onTrack = projects.filter(function (p) { return p.status === 'On track'; }).length;
+      const atRiskOrBlocked = projects.filter(function (p) { return p.status === 'At risk' || p.status === 'Blocked'; }).length;
+      const highPriority = projects.filter(function (p) { return p.priority === 'High'; }).length;
+      const stats = [
+        [projects.length, 'Total projects'],
+        [onTrack, 'On track'],
+        [atRiskOrBlocked, 'At risk or blocked'],
+        [highPriority, 'High priority']
+      ];
+      container.replaceChildren();
+      stats.forEach(function (stat) {
+        const item = createElement('div', 'stat');
+        item.appendChild(createElement('span', 'stat-value', String(stat[0])));
+        item.appendChild(createElement('span', 'stat-label', stat[1]));
+        container.appendChild(item);
+      });
+    }
+
+    function createProjectCard(project) {
+      const item = document.createElement('li');
+      const card = createElement('article', 'project-card');
+      card.dataset.status = toKebabCase(project.status);
+      card.dataset.priority = toKebabCase(project.priority);
+
+      const header = createElement('div', 'card-header');
+      header.appendChild(createElement('h2', 'project-name', project.name));
+      const badges = createElement('div', 'badges');
+      badges.appendChild(createElement('span', 'badge status-badge', 'Status: ' + project.status));
+      badges.appendChild(createElement('span', 'badge priority-badge', 'Priority: ' + project.priority));
+      header.appendChild(badges);
+
+      const meta = document.createElement('dl');
+      meta.className = 'project-meta';
+      const metaItem = createElement('div', 'meta-item');
+      metaItem.appendChild(createElement('dt', '', 'Recent activity'));
+      metaItem.appendChild(createElement('dd', '', project.recentActivity));
+      meta.appendChild(metaItem);
+
+      card.appendChild(header);
+      card.appendChild(createElement('p', 'project-owner', 'Owner: ' + project.owner));
+      card.appendChild(createElement('p', 'project-summary', project.summary));
+      card.appendChild(meta);
+      item.appendChild(card);
+      return item;
+    }
+
+    async function loadDashboard() {
+      const grid = document.querySelector('.project-grid');
+      const summary = document.querySelector('.summary');
+      const subtitle = document.querySelector('.subtitle');
+      const errorMessage = document.querySelector('.error-message');
+
+      try {
+        const response = await fetch('project-data.json');
+        if (!response.ok) {
+          throw new Error('Request failed with status ' + response.status + '.');
+        }
+        const data = await response.json();
+        if (!data || !Array.isArray(data.projects)) {
+          throw new Error('project-data.json must contain a top-level "projects" array.');
+        }
+        data.projects.forEach(validateProject);
+
+        subtitle.textContent = 'Status of ' + data.projects.length + ' active projects';
+        renderSummary(summary, data.projects);
+        grid.replaceChildren();
+        data.projects.forEach(function (project) {
+          grid.appendChild(createProjectCard(project));
+        });
+        errorMessage.hidden = true;
+      } catch (error) {
+        errorMessage.textContent = 'Unable to load project data: ' + error.message;
+        errorMessage.hidden = false;
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
